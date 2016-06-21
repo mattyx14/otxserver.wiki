@@ -1,21 +1,17 @@
-# COMPILING IN WINDOWS OTX SERVER 2.X.S.4(2-3) AND OTX SERVER 3.2+
+# COMPILING IN WINDOWS
 
-* Download the required software
+## Download the required software
+OTX SERVER 2.X.S.4(2-3) AND OTX SERVER 3.2+ - Require.
 To compile The OTX Server on Windows, you will need:
+* [Visual Studio 2015 Enterprise](https://go.microsoft.com/fwlink/?LinkId=691979&clcid=0x409/)
+* [Libs (libraries) 2.1](https://mega.nz/#!ocIyHZxI!jMVyKCpsofbuuNbdsLhblHhJRbsZrz4u5_JHPGXKJuE/)
+* Boost C++ libraries):
+[32-bit download](https://sourceforge.net/projects/boost/files/boost-binaries/1.61.0/boost_1_61_0-msvc-14.0-32.exe/download) - [64-bit download](https://sourceforge.net/projects/boost/files/boost-binaries/1.61.0/boost_1_61_0-msvc-14.0-64.exe/download)
 
-[Visual Studio 2015 Enterprise](https://go.microsoft.com/fwlink/?LinkId=691979&clcid=0x409/)
-
-[Libs (libraries) 2.1](https://mega.nz/#!ocIyHZxI!jMVyKCpsofbuuNbdsLhblHhJRbsZrz4u5_JHPGXKJuE/)
-
-Boost C++ libraries):
-[32-bit download](https://sourceforge.net/projects/boost/files/boost-binaries/1.61.0/boost_1_61_0-msvc-14.0-32.exe/download)
-
-[64-bit download](https://sourceforge.net/projects/boost/files/boost-binaries/1.61.0/boost_1_61_0-msvc-14.0-64.exe/download)
-
-* Install the required software
+### Install the required software
 Once you have downloaded the software listed in the step above, begin by installing Visual Studio and Boost C++ libraries. Extract "tfs-sdk-2.1" anywhere on your computer and run the file "registerenv.bat" to set the PATH environment variable for "SQK-NOBOOST", so that the compiler can find the libraries once we get to compiling the source code. Move the file "register_boost_env.bat" from "SQK-NOBOOST"  to the directory where you installed Boost C++ libraries and run it there (it should be in the directory called for example: C:\local\boost_1_60_0).
 
-* Download the source code
+### Download the source code
 If you have a Git client installed, you can clone the latest copy with this command:
 
 CodeGit:
@@ -30,7 +26,7 @@ Source OTX Server 3:
 
 	https://github.com/mattyx14/otxserver/archive/otxserv3.zip
 
-* Build
+### Build
 Find the directory msvc in the copy of The OTX Server that you downloaded, and open TheOTXServer.sln. This should launch Visual Studio, and you should be good to go.
 
 To configure the build, navigate to Build -> Configuration Manager in the menu. A dialog should pop up where you can choose between "Release" or "Release GUI" and  build, on 32-bit (Win32) or 64-bit (x64) build.
