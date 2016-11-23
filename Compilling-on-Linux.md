@@ -30,7 +30,7 @@ A detailed and always up-to-date tutorial may be found here:
 Download required packages
 Launch a terminal, and paste in the following commands:
 
-	apt-get install git cmake build-essential liblua5.2-dev libgmp3-dev libmysqlclient-dev libboost-system-dev libpugixml-dev
+	apt-get install git cmake build-essential liblua5.2-dev libgmp3-dev libmysqlclient-dev libboost-system-dev libpugixml-dev libboost-iostreams-dev
 
 Compiling
 Download sources - Launch a terminal, and paste in this command:
