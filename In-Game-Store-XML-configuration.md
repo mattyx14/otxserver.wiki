@@ -1,6 +1,3 @@
-
-# Gamestore.xml configuration.
-
 Now, the game store can be configured with a simple XML file called **gamestore.xml** located in `/data/XML/` folder instead of a Lua's JSON-like object. The structure of this new XML file consists of the following 3 main elements:
 
 ## The Base Structure
