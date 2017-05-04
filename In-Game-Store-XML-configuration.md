@@ -64,12 +64,12 @@ The category tag is used to declare a category in game. Has the **base attribute
 Based on which `type` attribute is set, some attributes must be provided. 
 
 ***
-#### `type="namechange"`, `type="sexchange"` and `type="promotion"`
+### `type="namechange"`, `type="sexchange"` and `type="promotion"`
 * **No additional attributes needed.**
 
 ***
 
-#### `type="bless"`
+### `type="bless"`
 * **blessnumber** - **_[required]_**
   * you can specify multiple blesses using a pipe `|` separator.
   
@@ -81,7 +81,7 @@ Based on which `type` attribute is set, some attributes must be provided.
 <offer name="[PACK] Second and third bless" description="The Embrace of Open Tibia + The Fire of the Suns" type="bless" blessnumber="2|3" price="55" state="sale" icons="embrace_and_suns.png"/>
 ```
 ***
-#### `type="teleport"`
+### `type="teleport"`
 The offer can be a "teleport-to-position", if a position is specified, or a "teleport-to-temple" if any coordinate is zero or wasn't specified.
 * **x** - _[optional, defaults to `"0"`]_ - the x coordinate to teleport to.
 * **y** - _[optional, defaults to `"0"`]_ - the y coordinate to teleport to.
@@ -95,7 +95,7 @@ The offer can be a "teleport-to-position", if a position is specified, or a "tel
 <offer name="Teleport to that dungeon." description="Go to a specific location" price="100" type="teleport" x="500" y="1000" z="7" icons="teleportxyz.png" />
 ```
 ***
-#### `type="mount"`
+### `type="mount"`
 * **mountid** - **_[required]_** - The **id** of the mount as specified in **mounts.xml** (not the clientid).
   
 **Examples:**
