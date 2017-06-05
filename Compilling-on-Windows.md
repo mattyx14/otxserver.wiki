@@ -3,7 +3,7 @@
 ## Download the required software
 To compile The OTX Server on Windows, you will need:
 * [Visual Studio 2015 Enterprise](https://go.microsoft.com/fwlink/?LinkId=691979&clcid=0x409/)
-* [Libs (libraries) 2.1](https://mega.nz/#!ocIyHZxI!jMVyKCpsofbuuNbdsLhblHhJRbsZrz4u5_JHPGXKJuE/)
+* [Libs (libraries) 3.2-OTX](https://mega.nz/#!oNYUkaKJ!SYIBHWNE38MlkRfxc8f_bn8jQ4bN5Vwz9g6xN4sSS1U/)
 * Boost C++ libraries):
 [32-bit download](https://sourceforge.net/projects/boost/files/boost-binaries/1.61.0/boost_1_61_0-msvc-14.0-32.exe/download) - [64-bit download](https://sourceforge.net/projects/boost/files/boost-binaries/1.61.0/boost_1_61_0-msvc-14.0-64.exe/download)
 
