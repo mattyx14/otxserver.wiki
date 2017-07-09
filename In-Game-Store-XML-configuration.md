@@ -58,7 +58,7 @@ The category tag is used to declare a category in game. Has the **base attribute
 * **icons** - _[optional, defaults to `"default.png"`]_
   * as well as in `<category>` tags, you can define multiple icons using a pipe `|` separator
 * **type** - **_[required]_** - Define the type of the offer
-  * supported types: `"namechange"`, `"sexchange"`, `"promotion"`, `"bless"`, `"teleport"`, `"item"`, `"stackableitem"`, `"mount"`, `"outfit"`, `"addon"` and `"premiumtime"`
+  * supported types: `"namechange"`, `"sexchange"`, `"promotion"`, `"bless"`, `"teleport"`, `"item"`, `"stackableitem"`, `"wrapitem"`, `"mount"`, `"outfit"`, `"addon"` and `"premiumtime"`
 
 ### Specialized attributes:
 Based on which `type` attribute is set, some attributes must be provided. 
@@ -103,10 +103,12 @@ The offer can be a "teleport-to-position", if a position is specified, or a "tel
 <offer name="Lady Bug Mount" type="mount" mountid="27" description="Buying this mount will help our server survive!" price="750" icons="ladybugmount.png" />
 ```
 ***
-### `type="item"` and `type="stackableitem"`
-Both "item" and "stackableitem" types use the same structure.
+### `type="item"`, `type="wrapitem"` and `type="stackableitem"`
+all of "item", "wrapitem" and "stackableitem" types use the same structure.
 * **productid** - **_[required]_** - The **id** of the item as specified in **items.xml**.
-* **count** - **_[required]_** - The quantity of items that the offer sells.
+  * **PS.:** with **`wrapitem`** use the id of the **REAL** item, not the box. The OTX server handles the box part.
+* **count** - **_[required]_** - The quantity of items that the offer sells.  
+
 
 **Examples:**
 ```xml
