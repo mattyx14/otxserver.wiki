@@ -40,7 +40,7 @@ Download sources - Launch a terminal, and paste in this command:
 Launch a terminal, and type this:
 Into Folder run:
 
-	mkdir build && cd build cmake .. make
+	mkdir build && cd build && cmake ./../patch<number_you_want>/ && make
 
 Finished - Shutdown Computer - Starting Computer - Run Server
 
