@@ -15,7 +15,7 @@ Download sources - Launch a terminal, and paste in this command:
 Launch a terminal, and type this:
 Into Folder run:
 
-	sh ./autogen.sh && ./configure --enable-server-diag --enable-mysql --enable-root-permission && make -j 2
+	sh ./autogen.sh && ./configure --enable-server-diag --enable-mysql --enable-root-permission && make -j $(nproc)
 
 If you using 7x, protocol version can be changed in the Makefile.am - $(OPTIONAL_FLAGS), just add -D_MULTIPLATFORM7X where X is 6 or 7.
 
