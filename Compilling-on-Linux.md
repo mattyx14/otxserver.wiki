@@ -13,6 +13,7 @@ Compiling
 Download sources - Launch a terminal, and paste in this command:
 
 for otx2:
+
 	git clone https://github.com/mattyx14/otxserver.git -b otxserv2
 
 Launch a terminal, and type this:
