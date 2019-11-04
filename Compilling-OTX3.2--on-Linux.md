@@ -16,11 +16,11 @@ Right, you installed the dependencies, what's next? If you're familiarized with 
 >`git clone https://github.com/mattyx14/otxserver.git`
 
 And here comes the fun...  
-Go to the 'otxserver' folder you just downloaded in the step above, if you didn't change the terminal cd you can just:
+Go to the 'otxserver' folder you just downloaded in the step above, if you didn't change the terminal cd you can just:  
 >`cd otxserver`
 And ta-da, you're now in the 'otxserver' folder...
 Now you can make things happen...
-Just remember to change the `<number_you_want>` for one of these `_10_11`, `_8_6`, `_8_5` or `_7_7`. 
+Just remember to change the `<number_you_want>` for one of these `_10_11`, `_8_6`, `_8_5` or `_7_7`.  
 >`mkdir build && cd build && cmake ./../patch<number_you_want>/ && make -j $(nproc)`
 
 AND NOW, if you haven't break the matrix, you can try to run your server by typing this:
