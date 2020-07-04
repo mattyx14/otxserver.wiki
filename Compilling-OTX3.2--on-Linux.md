@@ -22,7 +22,10 @@ Go to the 'otxserver' folder you just downloaded in the step above, if you didn'
 And ta-da, you're now in the 'otxserver' folder...
 Now you can make things happen...
 Just remember to change the `<number_you_want>` for one of these `_10_11`, `_8_6`, `_8_5` or `_7_7`.  
->`mkdir build && cd build && cmake ./../patch<number_you_want>/ && make -j $(nproc)`
+>`mkdir build && cd build && cmake ./../path_<number_you_want>/ && make -j $(nproc)`
+
+Example:
+>`mkdir build && cd build && cmake ./../path_8_6/ && make -j $(nproc)`
 
 AND NOW, if you haven't break the matrix, you can try to run your server by typing this:
 >`./tfs`
