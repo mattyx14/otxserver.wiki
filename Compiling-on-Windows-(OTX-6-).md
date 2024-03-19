@@ -15,19 +15,19 @@ Make sure to follow full installation of `vcpkg`, per [Official Quickstart](http
 To open Powershell navigate to your desired directory and choose `Open PowerShell window here` (shift + right click).
 
 Then you can safely proceed with configuring vcpkg:
-```
+```LUA
 git clone https://github.com/microsoft/vcpkg
 cd vcpkg
 .\bootstrap-vcpkg.bat
 .\vcpkg integrate install
 ```
 Execute the following command in Powershell with Administrator permission to set vcpkg environment variable:
-```
+```LUA
 [System.Environment]::SetEnvironmentVariable('VCPKG_ROOT','C:\vcpkg', [System.EnvironmentVariableTarget]::Machine)
 ```
 ## 3. Download the source code
 
-```
+```LUA
 cd C:\
 git clone --recursive https://github.com/mattyx14/otxserver.git
 ```
