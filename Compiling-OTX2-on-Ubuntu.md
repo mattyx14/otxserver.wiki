@@ -7,7 +7,7 @@ Download required packages
 Launch a terminal, and paste in the following commands:
 
 	apt-get update
-	apt-get install git autoconf build-essential pkg-config libboost-dev libgmp3-dev libxml2-dev sqlite3 libsqlite3-dev libtcmalloc-minimal4 liblua5.1 libmysqlclient-dev ccache libboost-filesystem-dev libboost-regex-dev libboost-system-dev libboost-thread-dev screen libboost-iostreams-dev
+	apt-get install git unzip zip gdb screen htop build-essential pkg-config libboost-dev libgmp3-dev libxml2-dev sqlite3 libsqlite3-dev libtcmalloc-minimal4 liblua5.1 libmysqlclient-dev ccache libboost-filesystem-dev libboost-regex-dev libboost-system-dev libboost-thread-dev libboost-iostreams-dev
 
 (ps, on debian 8+, you must enable backports, or better yet, replace `libmysqlclient-dev` with `libmariadbclient-dev-compat`)
 
