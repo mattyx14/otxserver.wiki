@@ -137,5 +137,3 @@ Si te sirvió, ⭐ dale una estrella al repo y compártelo con otros devs.
 Este script no solo compila: enseña, protege y escala.
 
 ---
-
-<!-- 🔚 Aquí termina la segunda parte del MD. Ya puedes integrarlo completo en tu Wiki. -->
