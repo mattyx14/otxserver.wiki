@@ -1,7 +1,7 @@
 # 🏗️ Compilador OTX Modular y Defensivo  
 **Multilenguaje | Limpio | Automatizado | Escalable**
 
-Hola 👋 soy Martín, y este script está diseñado para ayudarte a compilar el servidor OTX de forma profesional, defensiva y multilenguaje.  
+Hola 👋 soy [mattyx14](https://github.com/mattyx14), y este script está diseñado para ayudarte a compilar el servidor OTX de forma profesional, defensiva y multilenguaje.  
 Está pensado para principiantes: no necesitas experiencia previa. Solo sigue los pasos y el script se encargará del resto.  
 Si algo falla, te lo dirá con claridad y te dará pistas para corregirlo.
 
