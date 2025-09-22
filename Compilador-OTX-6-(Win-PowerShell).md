@@ -69,7 +69,6 @@ Si algo falla, te lo dirá con claridad y te dará pistas para corregirlo.
 |----------|-------------|--------------------|
 | Parámetros | Define `-FastMode`, `-es`, `-en`, `-pt` | Controla idioma y velocidad |
 | Validación de idioma | Verifica que solo se use uno | Evita conflictos en mensajes |
-| Encabezado | Muestra bienvenida | Informa que el script está activo |
 | Visual Studio | Detecta instalación y módulos | Asegura entorno de compilación |
 | Winget y Git | Instala Git si falta | Automatiza dependencias |
 | Respaldos | Mueve binarios antiguos | Protege compilaciones previas |
@@ -89,7 +88,6 @@ Si algo falla, te lo dirá con claridad y te dará pistas para corregirlo.
 |---------|------------------|-------------------|
 | Parameters | Defines `-FastMode`, `-es`, `-en`, `-pt` | Controls language and execution speed |
 | Language check | Ensures only one language is selected | Prevents message conflicts and ensures clarity |
-| Header | Displays a welcome message | Confirms the script is active and sets the tone |
 | Visual Studio check | Detects installation and required modules | Ensures the build environment is ready |
 | Winget & Git check | Installs Git if missing using Winget | Automates dependency setup for beginners |
 | Backup routine | Moves existing binaries to a timestamped folder | Protects previous builds and avoids overwriting |
@@ -109,7 +107,6 @@ Si algo falla, te lo dirá con claridad y te dará pistas para corregirlo.
 |---------|--------------|----------------|
 | Parâmetros | Define `-FastMode`, `-es`, `-en`, `-pt` | Controla idioma e velocidade |
 | Verificação de idioma | Garante uso único | Evita conflitos de mensagens |
-| Cabeçalho | Exibe boas-vindas | Confirma que o script está ativo |
 | Verificação do Visual Studio | Detecta instalação e módulos | Garante ambiente de compilação |
 | Winget & Git | Instala Git se necessário | Automatiza dependências |
 | Backup | Move binários antigos | Protege compilações anteriores |
