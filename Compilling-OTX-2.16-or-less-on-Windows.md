@@ -26,9 +26,6 @@ Source OTX Server 2:
 
 	https://github.com/mattyx14/otxserver/archive/otxserv2.zip
 
-Source OTX Server 3:
-
-	https://github.com/mattyx14/otxserver/archive/otxserv3.zip
 
 ### Build
 Find the directory msvc in the copy of The OTX Server that you downloaded, and open TheOTXServer.sln. This should launch Visual Studio, and you should be good to go.
