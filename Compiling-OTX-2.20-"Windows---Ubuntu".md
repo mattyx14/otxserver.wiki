@@ -27,6 +27,19 @@ Instala **Visual Studio Community 2026**, versión 18.10 o posterior. En el inst
 
 Instala también **Git for Windows**. No instales manualmente Lua, MySQL, MPIR, zlib, Asio ni pugixml: ya están en `sources/otx-windows-sdk`.
 
+### Requisito para ejecutar el binario descargado
+
+Para ejecutar un binario de Windows descargado desde GitHub no necesitas instalar Visual Studio completo, pero sí debes instalar el **Microsoft Visual C++ Redistributable para Visual Studio 2022 o posterior, x64**. Descárgalo desde la página oficial de Microsoft:
+
+<https://aka.ms/vs/17/release/vc_redist.x64.exe>
+
+1. Descarga `vc_redist.x64.exe` desde el enlace oficial.
+2. Ejecuta el instalador.
+3. Acepta la licencia y selecciona **Install** o **Repair** si ya existe una versión instalada.
+4. Reinicia si Windows lo solicita.
+
+Este requisito es para ejecutar el servidor, no para compilarlo. Las compilaciones del proyecto usan `/MT` para incluir el runtime principal de Microsoft dentro del ejecutable, pero algunas bibliotecas DLL de terceros incluidas en el SDK de Windows todavía pueden requerir el runtime redistribuible x64.
+
 ### Compilar
 
 1. Abre `sources/msvc/TheOTXServer.sln`.
@@ -53,6 +66,7 @@ cmake --preset windows && cmake --build --preset windows-release --parallel
 ```
 
 Los dos comandos se ejecutan en orden: el primero configura CMake y el segundo compila el proyecto. Si el primero falla, el segundo no se ejecuta.
+La compilación de CMake genera `theotxserver-cmake.exe` en la raíz del proyecto.
 
 ## Linux nativo
 
@@ -171,7 +185,7 @@ Una compilación correcta termina con:
 [100%] Built target theotxserver
 ```
 
-Windows genera `theotxserver.exe`. Linux y WSL generan `theotxserver`.
+La compilación tradicional de Visual Studio genera `theotxserver.exe`. La compilación CMake de Windows genera `theotxserver-cmake.exe`. Linux y WSL generan `theotxserver`.
 
 ## Ejecutar
 
