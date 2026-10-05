@@ -1,47 +1,82 @@
-# Compilar OTX Server 2 con CMake
+# Compilar OTX Server 2
 
-CMake es la única ruta oficial de compilación. El proyecto usa C++14, Unity Build y genera `theotxserver` en la raíz.
+Estas instrucciones son para principiantes. El proyecto usa C++14.
 
-## Windows: Visual Studio 2026
+## Descargar el proyecto
 
-Instala Visual Studio Community 2026 con **Desktop development with C++**. Las dependencias están incluidas en `sources/otx-windows-sdk`.
+Abre PowerShell en Windows o una terminal en Linux:
 
-En **Developer PowerShell for VS 2026**, desde la raíz:
+```powershell
+git clone --branch otxserv2 https://github.com/mattyx14/otxserver OTX2Git
+cd OTX2Git
+```
+
+Si ya tienes el proyecto, solo entra en la carpeta donde lo clonaste.
+
+## Windows: Visual Studio clásico
+
+### Instalar programas
+
+Instala **Visual Studio Community 2026**, versión 18.10 o posterior. En el instalador selecciona:
+
+- **Desktop development with C++**
+- MSVC v145
+- Windows SDK 10.0.26100.0 o compatible
+- MSBuild
+- C++ CMake tools for Windows
+
+Instala también **Git for Windows**. No instales manualmente Lua, MySQL, MPIR, zlib, Asio ni pugixml: ya están en `sources/otx-windows-sdk`.
+
+### Compilar
+
+1. Abre `sources/msvc/TheOTXServer.sln`.
+2. Selecciona `Release` y `x64`.
+3. Presiona `Ctrl+Shift+B`.
+
+El ejecutable será `theotxserver.exe` en la raíz del proyecto.
+
+Para recompilar desde cero, selecciona **Build > Clean Solution** y después presiona `Ctrl+Shift+B`.
+
+## Windows: CMake en Visual Studio
+
+1. Abre Visual Studio.
+2. Selecciona **File > Open > Folder**.
+3. Abre la carpeta raíz del proyecto, no `sources`.
+4. Espera a que CMake termine de configurar.
+5. Selecciona `windows-release`.
+6. Presiona `Ctrl+Shift+B`.
+
+También puedes usar **Developer PowerShell for VS 2026**:
 
 ```powershell
 cmake --preset windows
 cmake --build --preset windows-release --parallel
 ```
 
-Clean Build:
-
-```powershell
-cmake --preset windows
-cmake --build --preset windows-release --clean-first --parallel
-```
-
-Genera `theotxserver.exe` en la raíz usando Release x64, C++14 y `/MT`.
-
 ## Linux nativo
 
-En Ubuntu/Linux instala los requisitos:
+### Instalar programas
+
+En Ubuntu abre una terminal y ejecuta:
 
 ```bash
 sudo apt update
 sudo apt install -y git build-essential cmake pkg-config \
-	lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
+  lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
 ```
 
-No se instala libxml2. Linux/WSL usa pugixml del paquete oficial `libpugixml-dev` y Asio usa `sources/otx-linux-sdk/asio`.
+Estos paquetes instalan el compilador, CMake y las bibliotecas necesarias. Linux usa Asio desde `sources/otx-linux-sdk` y no usa el SDK Windows.
 
-Desde la raíz:
+### Compilar
+
+Desde la raíz del proyecto:
 
 ```bash
 cmake --preset linux
 cmake --build --preset linux-release --parallel
 ```
 
-Clean Build:
+Para una compilación limpia:
 
 ```bash
 cmake --preset linux
@@ -50,50 +85,35 @@ cmake --build --preset linux-release --clean-first --parallel
 
 ## Ubuntu WSL
 
-Ejecuta dentro de Ubuntu WSL, no en PowerShell:
+Abre **Ubuntu** desde el menú Inicio. Ejecuta los comandos dentro de Ubuntu, no en PowerShell. Cambia `/ruta/al/repositorio/OTX2Git` por la ubicación real de tu copia.
 
 ```bash
 sudo apt update
 sudo apt install -y git build-essential cmake pkg-config \
-	lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
-cd /mnt/c/Users/Martin/Desktop/OTX2Git
+  lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
+cd /ruta/al/repositorio/OTX2Git
 cmake --preset wsl-ubuntu
 cmake --build --preset wsl-ubuntu-release --parallel
 ```
 
-Clean Build:
+Para una compilación limpia:
 
 ```bash
 cmake --preset wsl-ubuntu
 cmake --build --preset wsl-ubuntu-release --clean-first --parallel
 ```
 
-El binario queda en `/mnt/c/Users/Martin/Desktop/OTX2Git/theotxserver`.
+## Resultado
 
-## Verificar Unity Build
-
-La salida debe incluir:
-
-```text
-Unity/unity_core_cxx.cxx.o
-Unity/unity_iologindata_cxx.cxx.o
-Unity/unity_iomapserialize_cxx.cxx.o
-```
-
-En Windows aparecerán `unity_core_cxx.cxx`, `unity_iologindata_cxx.cxx`, `unity_iomapserialize_cxx.cxx` y `pugixml.cpp`.
-En Linux/WSL no debe aparecer ninguna ruta `sources/otx-windows-sdk`; pugixml se compila desde el paquete del sistema.
-
-La compilación correcta termina con:
+Una compilación correcta termina con:
 
 ```text
 [100%] Built target theotxserver
 ```
 
-Para compilación incremental usa `cmake --build --preset linux-release --parallel` sin `--clean-first`. Usa `--clean-first` después de cambiar CMake, Unity o el SDK.
+Windows genera `theotxserver.exe`. Linux y WSL generan `theotxserver`.
 
-## Ejecutar el servidor
-
-Desde la raíz, donde están `data` y `config.lua`:
+## Ejecutar
 
 Windows PowerShell:
 
@@ -105,4 +125,3 @@ Linux o WSL:
 
 ```bash
 ./theotxserver
-```
