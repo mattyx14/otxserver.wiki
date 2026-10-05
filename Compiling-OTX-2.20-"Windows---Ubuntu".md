@@ -107,11 +107,49 @@ cmake --build --preset wsl-ubuntu-release --clean-first --parallel
 
 Docker solo se usa en Linux para compilar. Esta opción no ejecuta el servidor, no instala MariaDB y no requiere Docker Compose. En Windows se deben usar las modalidades de Visual Studio o CMake documentadas anteriormente.
 
-Abre una terminal Linux con Docker instalado y en ejecución. Desde la raíz del proyecto, donde están `Dockerfile` y `CMakeLists.txt`, ejecuta:
+### Requisitos
 
-### Compilar con Docker
+- Ubuntu Linux de 64 bits.
+- Acceso a Internet para descargar Docker y la imagen base de Ubuntu.
+- Aproximadamente 4 GB de espacio libre para la imagen y la compilación.
+- Permisos de administrador (`sudo`).
+- El repositorio descargado en la máquina Linux.
 
-Ejecuta:
+El contenedor instala automáticamente el compilador, CMake, Lua 5.5, pugixml, MySQL/MariaDB client, GMP y pkg-config. No necesitas instalar esas dependencias de compilación fuera del contenedor.
+
+### Instalar Docker en Ubuntu
+
+Abre una terminal de Ubuntu y ejecuta:
+
+```bash
+sudo apt update
+sudo apt install -y docker.io
+sudo systemctl enable --now docker
+```
+
+Comprueba que Docker está funcionando:
+
+```bash
+sudo docker --version
+sudo docker run --rm hello-world
+```
+
+Si quieres ejecutar Docker sin escribir `sudo` en cada comando, agrega tu usuario al grupo `docker`:
+
+```bash
+sudo usermod -aG docker "$USER"
+```
+
+Cierra la terminal, abre una nueva y comprueba:
+
+```bash
+docker --version
+docker run --rm hello-world
+```
+
+### Compilar
+
+Desde la raíz del proyecto, donde están `Dockerfile` y `CMakeLists.txt`, ejecuta:
 
 ```bash
 docker build --tag otxserver-builder .
