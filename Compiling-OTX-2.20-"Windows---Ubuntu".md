@@ -49,9 +49,10 @@ Para recompilar desde cero, selecciona **Build > Clean Solution** y después pre
 También puedes usar **Developer PowerShell for VS 2026**:
 
 ```powershell
-cmake --preset windows
-cmake --build --preset windows-release --parallel
+cmake --preset windows && cmake --build --preset windows-release --parallel
 ```
+
+Los dos comandos se ejecutan en orden: el primero configura CMake y el segundo compila el proyecto. Si el primero falla, el segundo no se ejecuta.
 
 ## Linux nativo
 
@@ -72,15 +73,13 @@ Estos paquetes instalan el compilador, CMake y las bibliotecas necesarias. Linux
 Desde la raíz del proyecto:
 
 ```bash
-cmake --preset linux
-cmake --build --preset linux-release --parallel
+cmake --preset linux && cmake --build --preset linux-release --parallel
 ```
 
 Para una compilación limpia:
 
 ```bash
-cmake --preset linux
-cmake --build --preset linux-release --clean-first --parallel
+cmake --preset linux && cmake --build --preset linux-release --clean-first --parallel
 ```
 
 ## Ubuntu WSL
@@ -92,15 +91,13 @@ sudo apt update
 sudo apt install -y git build-essential cmake pkg-config \
   lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
 cd /ruta/al/repositorio/OTX2Git
-cmake --preset wsl-ubuntu
-cmake --build --preset wsl-ubuntu-release --parallel
+cmake --preset wsl-ubuntu && cmake --build --preset wsl-ubuntu-release --parallel
 ```
 
 Para una compilación limpia:
 
 ```bash
-cmake --preset wsl-ubuntu
-cmake --build --preset wsl-ubuntu-release --clean-first --parallel
+cmake --preset wsl-ubuntu && cmake --build --preset wsl-ubuntu-release --clean-first --parallel
 ```
 
 ## Docker: compilación Linux
@@ -152,21 +149,16 @@ docker run --rm hello-world
 Desde la raíz del proyecto, donde están `Dockerfile` y `CMakeLists.txt`, ejecuta:
 
 ```bash
-docker build --tag otxserver-builder .
+docker build --tag otxserver-builder . && \
+docker create --name otxserver-builder-output otxserver-builder && \
+docker cp otxserver-builder-output:/src/theotxserver ./theotxserver-docker && \
+docker rm otxserver-builder-output
 ```
 
 Docker descargará Ubuntu, instalará el compilador y las bibliotecas Linux, y ejecutará la compilación CMake dentro del contenedor. Una compilación correcta termina con:
 
 ```text
 [100%] Built target theotxserver
-```
-
-El binario generado dentro de la imagen se puede copiar a la carpeta actual con:
-
-```bash
-docker create --name otxserver-builder-output otxserver-builder
-docker cp otxserver-builder-output:/src/theotxserver ./theotxserver-docker
-docker rm otxserver-builder-output
 ```
 
 El archivo `theotxserver-docker` es el binario Linux compilado. Docker se usa únicamente como entorno de compilación.
