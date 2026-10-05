@@ -103,6 +103,36 @@ cmake --preset wsl-ubuntu
 cmake --build --preset wsl-ubuntu-release --clean-first --parallel
 ```
 
+## Docker: compilación Linux
+
+Docker solo se usa en Linux para compilar. Esta opción no ejecuta el servidor, no instala MariaDB y no requiere Docker Compose. En Windows se deben usar las modalidades de Visual Studio o CMake documentadas anteriormente.
+
+Abre una terminal Linux con Docker instalado y en ejecución. Desde la raíz del proyecto, donde están `Dockerfile` y `CMakeLists.txt`, ejecuta:
+
+### Compilar con Docker
+
+Ejecuta:
+
+```bash
+docker build --tag otxserver-builder .
+```
+
+Docker descargará Ubuntu, instalará el compilador y las bibliotecas Linux, y ejecutará la compilación CMake dentro del contenedor. Una compilación correcta termina con:
+
+```text
+[100%] Built target theotxserver
+```
+
+El binario generado dentro de la imagen se puede copiar a la carpeta actual con:
+
+```bash
+docker create --name otxserver-builder-output otxserver-builder
+docker cp otxserver-builder-output:/src/theotxserver ./theotxserver-docker
+docker rm otxserver-builder-output
+```
+
+El archivo `theotxserver-docker` es el binario Linux compilado. Docker se usa únicamente como entorno de compilación.
+
 ## Resultado
 
 Una compilación correcta termina con:
