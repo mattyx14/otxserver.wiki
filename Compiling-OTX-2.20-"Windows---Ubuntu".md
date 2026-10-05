@@ -185,14 +185,25 @@ Una compilación correcta termina con:
 [100%] Built target theotxserver
 ```
 
-La compilación tradicional de Visual Studio genera `theotxserver.exe`. La compilación CMake de Windows genera `theotxserver-cmake.exe`. Linux y WSL generan `theotxserver`.
+### Nombres de los binarios generados
+
+- Visual Studio tradicional en Windows: `theotxserver.exe`
+- CMake en Windows: `theotxserver-cmake.exe`
+- CMake en Linux o WSL: `theotxserver`
+- CMake mediante Docker: `theotxserver-docker` después de ejecutar el comando de copia indicado anteriormente.
 
 ## Ejecutar
 
-Windows PowerShell:
+Windows PowerShell, compilación tradicional de Visual Studio:
 
 ```powershell
 .\theotxserver.exe
+```
+
+Windows PowerShell, compilación CMake:
+
+```powershell
+.\theotxserver-cmake.exe
 ```
 
 Linux o WSL:
