@@ -1,4 +1,4 @@
-# **UBUNTU 20 IS RECOMMENDED!**
+# **UBUNTU 24.04 IS RECOMMENDED!** (the same version the Dockerfile uses)
 
 # COMPILING IN UBUNTU LINUX FOR OTX SERVER 2.X
 
