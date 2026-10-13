@@ -13,6 +13,24 @@ cd OTX2Git
 
 Si ya tienes el proyecto, solo entra en la carpeta donde lo clonaste.
 
+## Compatibilidad de plataforma y procesadores
+
+El servidor se compila y distribuye únicamente para plataformas de 64 bits:
+
+- Windows x64.
+- Linux x86-64.
+- Ubuntu mediante WSL x86-64.
+
+No se mantiene una configuración de 32 bits.
+
+El servidor requiere un procesador x64 con soporte **SSE2**. Esto incluye, como referencia general, Intel Pentium 4 x64 y posteriores, Intel Core 2 y posteriores, AMD Athlon 64/Opteron y posteriores, además de Ryzen, Threadripper y EPYC.
+
+El cifrado XTEA usa SSE2 como ruta compatible y selecciona AVX2 automáticamente durante el inicio cuando el procesador lo admite. AVX2 está disponible normalmente desde Intel Core de cuarta generación (Haswell), Xeon basados en Haswell y AMD Excavator; también está presente en Ryzen, Threadripper y EPYC.
+
+La detección de AVX2 ocurre en tiempo de ejecución. Por eso, el mismo binario funciona en un procesador x64 sin AVX2 usando SSE2. No se debe compilar con `-march=native` si el binario se distribuirá a otros equipos.
+
+Para un servidor nuevo se recomienda un procesador x64 multinúcleo con AVX2. En equipos antiguos x64 con SSE2 el servidor continúa siendo compatible, aunque el cifrado puede tener menor rendimiento.
+
 ## Windows: Visual Studio clásico
 
 ### Instalar programas
@@ -95,6 +113,61 @@ Para una compilación limpia:
 ```bash
 cmake --preset linux && cmake --build --preset linux-release --clean-first --parallel
 ```
+
+## Linux tradicional mediante Makefile
+
+El Makefile tradicional se encuentra en `sources/Makefile` y compila cada archivo `.cpp` como una unidad independiente, fuera de Unity Build. Esta ruta incluye `xtea.cpp` y `crashsave.cpp` como objetos separados.
+
+### Dependencias adicionales opcionales
+
+Desde una terminal Ubuntu instala las herramientas y bibliotecas requeridas:
+
+```bash
+sudo apt update
+sudo apt install -y build-essential pkg-config \
+  lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
+```
+
+`ccache` es opcional y acelera compilaciones posteriores:
+
+```bash
+sudo apt install -y ccache
+```
+
+### Compilar usando todos los procesadores
+
+Ejecuta estos comandos desde la raíz del repositorio. El primer comando entra en `sources`; el segundo elimina objetos, el PCH y el binario anterior; el tercero compila usando automáticamente todos los procesadores disponibles mediante `nproc`.
+
+```bash
+cd /ruta/al/repositorio/OTX2Git/sources
+make clean
+make STRIP_ON_SUCCESS=0 USE_CCACHE=1
+```
+
+El Makefile detecta automáticamente todos los procesadores disponibles. No es necesario escribir `-j2`; si se quiere indicar el número manualmente, debe utilizarse el valor completo del equipo:
+
+```bash
+make -j$(nproc) STRIP_ON_SUCCESS=0 USE_CCACHE=1
+```
+
+Una compilación correcta termina con:
+
+```text
+-----------[Successful compilation]-----------
+```
+
+El binario se genera como `theotxserver` en la raíz del repositorio.
+
+### Compilación limpia y cambio entre Makefile y CMake
+
+El Makefile genera `sources/otpch.h.gch`, `sources/objects/` y `theotxserver`. Antes de cambiar de Makefile a CMake, o en caso de recibir un warning sobre un PCH no reutilizable, ejecuta:
+
+```bash
+cd /ruta/al/repositorio/OTX2Git/sources
+make clean
+```
+
+Después puedes compilar con CMake desde la raíz. No ejecutes simultáneamente Makefile y CMake sobre los mismos archivos generados.
 
 ## Ubuntu WSL
 
