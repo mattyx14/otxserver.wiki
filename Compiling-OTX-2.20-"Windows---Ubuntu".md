@@ -25,9 +25,7 @@ No se mantiene una configuración de 32 bits.
 
 El servidor requiere un procesador x64 con soporte **SSE2**. Esto incluye, como referencia general, Intel Pentium 4 x64 y posteriores, Intel Core 2 y posteriores, AMD Athlon 64/Opteron y posteriores, además de Ryzen, Threadripper y EPYC.
 
-El cifrado XTEA usa SSE2 como ruta compatible y selecciona AVX2 automáticamente durante el inicio cuando el procesador lo admite. AVX2 está disponible normalmente desde Intel Core de cuarta generación (Haswell), Xeon basados en Haswell y AMD Excavator; también está presente en Ryzen, Threadripper y EPYC.
-
-La detección de AVX2 ocurre en tiempo de ejecución. Por eso, el mismo binario funciona en un procesador x64 sin AVX2 usando SSE2. No se debe compilar con `-march=native` si el binario se distribuirá a otros equipos.
+La detección de las capacidades del procesador ocurre en tiempo de ejecución. Por eso, el mismo binario funciona en procesadores x64 compatibles con SSE2 y puede aprovechar instrucciones adicionales cuando están disponibles. No se debe compilar con `-march=native` si el binario se distribuirá a otros equipos.
 
 Para un servidor nuevo se recomienda un procesador x64 multinúcleo con AVX2. En equipos antiguos x64 con SSE2 el servidor continúa siendo compatible, aunque el cifrado puede tener menor rendimiento.
 
@@ -116,7 +114,7 @@ cmake --preset linux && cmake --build --preset linux-release --clean-first --par
 
 ## Linux tradicional mediante Makefile
 
-El Makefile tradicional se encuentra en `sources/Makefile` y compila cada archivo `.cpp` como una unidad independiente, fuera de Unity Build. Esta ruta incluye `xtea.cpp` y `crashsave.cpp` como objetos separados.
+El Makefile tradicional se encuentra en `sources/Makefile` y compila cada archivo `.cpp` como una unidad independiente, fuera de Unity Build.
 
 ### Dependencias adicionales opcionales
 
@@ -168,6 +166,44 @@ make clean
 ```
 
 Después puedes compilar con CMake desde la raíz. No ejecutes simultáneamente Makefile y CMake sobre los mismos archivos generados.
+
+## Ubuntu local
+
+Estas instrucciones son para Ubuntu instalado directamente en una computadora física o máquina virtual. Abre una terminal de Ubuntu, no PowerShell. Los comandos deben ejecutarse desde la raíz del repositorio, donde están `CMakeLists.txt` y `CMakePresets.json`.
+
+Instala las herramientas y dependencias de compilación:
+
+```bash
+sudo apt update
+sudo apt install -y git build-essential cmake pkg-config \
+  lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
+```
+
+Entra al repositorio. Sustituye la ruta por la ubicación real de tu copia:
+
+```bash
+cd /ruta/al/repositorio/OTX2Git
+```
+
+Configura el preset Linux nativo y compila en Release:
+
+```bash
+cmake --preset linux
+cmake --build --preset linux-release --parallel
+```
+
+Para ejecutar una compilación limpia, que elimina los objetos anteriores antes de compilar:
+
+```bash
+cmake --preset linux
+cmake --build --preset linux-release --clean-first --parallel
+```
+
+El binario generado queda en `build/linux/theotxserver`. Una compilación correcta termina con:
+
+```text
+[100%] Built target theotxserver
+```
 
 ## Ubuntu WSL
 
