@@ -1,94 +1,111 @@
-# Compilar OTX Server 2
+# Build OTX Server 2
 
-Estas instrucciones son para principiantes. El proyecto usa C++14.
+These instructions are written for beginners. The project uses C++14.
 
-## Descargar el proyecto
+## Download the project
 
-Abre PowerShell en Windows o una terminal en Linux:
+Open PowerShell on Windows or a terminal on Linux:
 
 ```powershell
-git clone --branch otxserv2 https://github.com/mattyx14/otxserver OTX2Git
-cd OTX2Git
+git clone --branch otxserv2 https://github.com/mattyx14/otxserver "<server-folder>"
+cd "<server-folder>"
 ```
 
-Si ya tienes el proyecto, solo entra en la carpeta donde lo clonaste.
+If you already have the project, change to the directory where it was cloned.
 
-## Compatibilidad de plataforma y procesadores
+## Related documentation
 
-El servidor se compila y distribuye únicamente para plataformas de 64 bits:
+- [MyAAC and database setup](MYAAC.md)
+- [Login Server and multiworld setup](LOGIN_SERVER.md)
+
+## Platform and processor compatibility
+
+The server is built and distributed only for 64-bit platforms:
 
 - Windows x64.
 - Linux x86-64.
-- Ubuntu mediante WSL x86-64.
+- Ubuntu x86-64 through WSL.
 
-No se mantiene una configuración de 32 bits.
+There is no supported 32-bit configuration.
 
-El servidor requiere un procesador x64 con soporte **SSE2**. Esto incluye, como referencia general, Intel Pentium 4 x64 y posteriores, Intel Core 2 y posteriores, AMD Athlon 64/Opteron y posteriores, además de Ryzen, Threadripper y EPYC.
+The server requires an x64 processor with **SSE2** support. The same binary can run on compatible SSE2 processors and can use additional instructions when available. Do not compile with `-march=native` when distributing the binary to other computers.
 
-La detección de las capacidades del procesador ocurre en tiempo de ejecución. Por eso, el mismo binario funciona en procesadores x64 compatibles con SSE2 y puede aprovechar instrucciones adicionales cuando están disponibles. No se debe compilar con `-march=native` si el binario se distribuirá a otros equipos.
+A new server should use a multi-core x64 processor. Older x64 SSE2 processors remain supported, although encryption may be slower.
 
-Para un servidor nuevo se recomienda un procesador x64 multinúcleo con AVX2. En equipos antiguos x64 con SSE2 el servidor continúa siendo compatible, aunque el cifrado puede tener menor rendimiento.
+## Windows: Visual Studio and CMake
 
-## Windows: Visual Studio clásico
+### Install the tools
 
-### Instalar programas
-
-Instala **Visual Studio Community 2026**, versión 18.10 o posterior. En el instalador selecciona:
+Install **Visual Studio Community 2026**, version 18.10 or later. Select these workloads and components:
 
 - **Desktop development with C++**
 - MSVC v145
-- Windows SDK 10.0.26100.0 o compatible
+- Windows SDK 10.0.26100.0 or compatible
 - MSBuild
 - C++ CMake tools for Windows
 
-Instala también **Git for Windows**. No instales manualmente Lua, MySQL, MPIR, zlib, Asio ni pugixml: ya están en `sources/otx-windows-sdk`.
+Also install **Git for Windows**. Do not install Lua, MySQL, MPIR, zlib, Asio, or pugixml manually; the Windows SDK is located in `sources/otx-windows-sdk`.
 
-### Requisito para ejecutar el binario descargado
+The Windows SDK includes updated libraries built for `x64-windows-static`: Asio 1.32.0, Lua 5.5.1, MPIR 3.0.0, pugixml 1.16, and zlib 1.3.2. The project links zlib as `zlibstat.lib` because `libmariadbclient.lib` requires its compression symbols; these libraries do not need to be installed separately.
 
-Para ejecutar un binario de Windows descargado desde GitHub no necesitas instalar Visual Studio completo, pero sí debes instalar el **Microsoft Visual C++ Redistributable para Visual Studio 2022 o posterior, x64**. Descárgalo desde la página oficial de Microsoft:
+### Requirement for running a downloaded binary
+
+To run a Windows binary downloaded from GitHub, you do not need the full Visual Studio installation, but you must install the **Microsoft Visual C++ Redistributable for Visual Studio 2022 or later, x64**. Download it from the official Microsoft page:
 
 <https://aka.ms/vs/17/release/vc_redist.x64.exe>
 
-1. Descarga `vc_redist.x64.exe` desde el enlace oficial.
-2. Ejecuta el instalador.
-3. Acepta la licencia y selecciona **Install** o **Repair** si ya existe una versión instalada.
-4. Reinicia si Windows lo solicita.
+1. Download `vc_redist.x64.exe` from the official link.
+2. Run the installer.
+3. Accept the license and select **Install** or **Repair** if a version is already installed.
+4. Restart Windows if requested.
 
-Este requisito es para ejecutar el servidor, no para compilarlo. Las compilaciones del proyecto usan `/MT` para incluir el runtime principal de Microsoft dentro del ejecutable, pero algunas bibliotecas DLL de terceros incluidas en el SDK de Windows todavía pueden requerir el runtime redistribuible x64.
+This requirement applies to running the server, not building it. Project builds use `/MT` to include the main Microsoft runtime in the executable, but some third-party DLLs included in the Windows SDK may still require the x64 redistributable runtime.
 
-### Compilar
+Choose one of these two ways to open the project:
 
-1. Abre `sources/msvc/TheOTXServer.sln`.
-2. Selecciona `Release` y `x64`.
-3. Presiona `Ctrl+Shift+B`.
+- **CMake:** select **File > Open > Folder** and open the installation root
+  containing `CMakeLists.txt` and `CMakePresets.json`. Do not open only the
+  `sources` folder.
+- **Traditional build:** select **File > Open > Project/Solution** and open
+  `sources/msvc/TheOTXServer.sln`.
 
-El ejecutable será `theotxserver.exe` en la raíz del proyecto.
+For CMake, wait for configuration to finish, select `windows-release`, and press
+`Ctrl+Shift+B`.
 
-Para recompilar desde cero, selecciona **Build > Clean Solution** y después presiona `Ctrl+Shift+B`.
+For the traditional solution, select the `Release` configuration, the `x64`
+platform, and press `Ctrl+Shift+B`.
 
-## Windows: CMake en Visual Studio
-
-1. Abre Visual Studio.
-2. Selecciona **File > Open > Folder**.
-3. Abre la carpeta raíz del proyecto, no `sources`.
-4. Espera a que CMake termine de configurar.
-5. Selecciona `windows-release`.
-6. Presiona `Ctrl+Shift+B`.
-
-También puedes usar **Developer PowerShell for VS 2026**:
+You can also use **Developer PowerShell for VS 2026**:
 
 ```powershell
 cmake --preset windows && cmake --build --preset windows-release --parallel
 ```
 
-Los dos comandos se ejecutan en orden: el primero configura CMake y el segundo compila el proyecto. Si el primero falla, el segundo no se ejecuta.
-La compilación de CMake genera `theotxserver-cmake.exe` en la raíz del proyecto.
+The commands run in order: the first configures CMake and the second builds the
+project. If the first command fails, the second command is not run.
+CMake generates `theotxserver-cmake.exe` directly in the repository root.
+The `build/windows-all-static/` directory contains the intermediate CMake and
+Visual Studio files.
 
-## Linux nativo
+## Traditional Makefile compilation
 
-### Instalar programas
+The traditional method uses a `Makefile` and is intended for Linux or WSL environments. Run these commands from the repository root, where the `Makefile` is located:
 
-En Ubuntu abre una terminal y ejecuta:
+```bash
+make clean
+make -j"$(nproc)"
+```
+
+- `make clean` removes previous object files and build output.
+- `make -j"$(nproc)"` compiles using all available processor threads.
+
+If your checkout does not contain a `Makefile`, use the CMake instructions instead. Do not create or modify generated build files to restore this method; the current repository uses CMake as its maintained build system.
+
+## Native Linux
+
+### Install the tools
+
+On Ubuntu, open a terminal and run:
 
 ```bash
 sudo apt update
@@ -96,82 +113,27 @@ sudo apt install -y git build-essential cmake pkg-config \
   lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
 ```
 
-Estos paquetes instalan el compilador, CMake y las bibliotecas necesarias. Linux usa Asio desde `sources/otx-linux-sdk` y no usa el SDK Windows.
+Linux uses Asio from `sources/otx-linux-sdk` and does not use the Windows SDK.
 
-### Compilar
+### Build
 
-Desde la raíz del proyecto:
+From the repository root:
 
 ```bash
 cmake --preset linux && cmake --build --preset linux-release --parallel
 ```
 
-Para una compilación limpia:
+For a clean build:
 
 ```bash
 cmake --preset linux && cmake --build --preset linux-release --clean-first --parallel
 ```
 
-## Linux tradicional mediante Makefile
+## Local Ubuntu
 
-El Makefile tradicional se encuentra en `sources/Makefile` y compila cada archivo `.cpp` como una unidad independiente, fuera de Unity Build.
+These instructions are for Ubuntu installed directly on a physical computer or virtual machine. Open an Ubuntu terminal, not PowerShell. Run the commands from the repository root, where `CMakeLists.txt` and `CMakePresets.json` are located.
 
-### Dependencias adicionales opcionales
-
-Desde una terminal Ubuntu instala las herramientas y bibliotecas requeridas:
-
-```bash
-sudo apt update
-sudo apt install -y build-essential pkg-config \
-  lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
-```
-
-`ccache` es opcional y acelera compilaciones posteriores:
-
-```bash
-sudo apt install -y ccache
-```
-
-### Compilar usando todos los procesadores
-
-Ejecuta estos comandos desde la raíz del repositorio. El primer comando entra en `sources`; el segundo elimina objetos, el PCH y el binario anterior; el tercero compila usando automáticamente todos los procesadores disponibles mediante `nproc`.
-
-```bash
-cd /ruta/al/repositorio/OTX2Git/sources
-make clean
-make STRIP_ON_SUCCESS=0 USE_CCACHE=1
-```
-
-El Makefile detecta automáticamente todos los procesadores disponibles. No es necesario escribir `-j2`; si se quiere indicar el número manualmente, debe utilizarse el valor completo del equipo:
-
-```bash
-make -j$(nproc) STRIP_ON_SUCCESS=0 USE_CCACHE=1
-```
-
-Una compilación correcta termina con:
-
-```text
------------[Successful compilation]-----------
-```
-
-El binario se genera como `theotxserver` en la raíz del repositorio.
-
-### Compilación limpia y cambio entre Makefile y CMake
-
-El Makefile genera `sources/otpch.h.gch`, `sources/objects/` y `theotxserver`. Antes de cambiar de Makefile a CMake, o en caso de recibir un warning sobre un PCH no reutilizable, ejecuta:
-
-```bash
-cd /ruta/al/repositorio/OTX2Git/sources
-make clean
-```
-
-Después puedes compilar con CMake desde la raíz. No ejecutes simultáneamente Makefile y CMake sobre los mismos archivos generados.
-
-## Ubuntu local
-
-Estas instrucciones son para Ubuntu instalado directamente en una computadora física o máquina virtual. Abre una terminal de Ubuntu, no PowerShell. Los comandos deben ejecutarse desde la raíz del repositorio, donde están `CMakeLists.txt` y `CMakePresets.json`.
-
-Instala las herramientas y dependencias de compilación:
+Install the build tools and dependencies:
 
 ```bash
 sudo apt update
@@ -179,27 +141,27 @@ sudo apt install -y git build-essential cmake pkg-config \
   lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
 ```
 
-Entra al repositorio. Sustituye la ruta por la ubicación real de tu copia:
+Change to the repository. Replace the path with the actual location of your copy:
 
 ```bash
-cd /ruta/al/repositorio/OTX2Git
+cd "/path/to/repository/<server-folder>"
 ```
 
-Configura el preset Linux nativo y compila en Release:
+Configure the native Linux preset and build in Release mode:
 
 ```bash
 cmake --preset linux
 cmake --build --preset linux-release --parallel
 ```
 
-Para ejecutar una compilación limpia, que elimina los objetos anteriores antes de compilar:
+To perform a clean build that removes previous objects before compiling:
 
 ```bash
 cmake --preset linux
 cmake --build --preset linux-release --clean-first --parallel
 ```
 
-El binario generado queda en `build/linux/theotxserver`. Una compilación correcta termina con:
+The generated binary is located at `build/linux/theotxserver`. A successful build ends with:
 
 ```text
 [100%] Built target theotxserver
@@ -207,39 +169,39 @@ El binario generado queda en `build/linux/theotxserver`. Una compilación correc
 
 ## Ubuntu WSL
 
-Abre **Ubuntu** desde el menú Inicio. Ejecuta los comandos dentro de Ubuntu, no en PowerShell. Cambia `/ruta/al/repositorio/OTX2Git` por la ubicación real de tu copia.
+Open **Ubuntu** from the Start menu. Run the commands inside Ubuntu, not PowerShell. If the repository is stored on Windows, use the mounted path `/mnt/c/Users/<user>/<server-folder>` and replace the placeholders with the actual location.
 
 ```bash
 sudo apt update
 sudo apt install -y git build-essential cmake pkg-config \
   lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
-cd /ruta/al/repositorio/OTX2Git
+cd "/mnt/c/Users/<user>/<server-folder>"
 cmake --preset wsl-ubuntu && cmake --build --preset wsl-ubuntu-release --parallel
 ```
 
-Para una compilación limpia:
+For a clean build:
 
 ```bash
 cmake --preset wsl-ubuntu && cmake --build --preset wsl-ubuntu-release --clean-first --parallel
 ```
 
-## Docker: compilación Linux
+## Docker Linux build
 
-Docker solo se usa en Linux para compilar. Esta opción no ejecuta el servidor, no instala MariaDB y no requiere Docker Compose. En Windows se deben usar las modalidades de Visual Studio o CMake documentadas anteriormente.
+Docker is used only to build on Linux. This option does not run the server, install MariaDB, or require Docker Compose. On Windows, use the Visual Studio or CMake methods documented above.
 
-### Requisitos
+### Requirements
 
-- Ubuntu Linux de 64 bits.
-- Acceso a Internet para descargar Docker y la imagen base de Ubuntu.
-- Aproximadamente 4 GB de espacio libre para la imagen y la compilación.
-- Permisos de administrador (`sudo`).
-- El repositorio descargado en la máquina Linux.
+- 64-bit Ubuntu Linux.
+- Internet access to download Docker and the Ubuntu base image.
+- Approximately 4 GB of free space for the image and build.
+- Administrator privileges (`sudo`).
+- The repository cloned on the Linux machine.
 
-El contenedor instala automáticamente el compilador, CMake, Lua 5.5, pugixml, MySQL/MariaDB client, GMP y pkg-config. No necesitas instalar esas dependencias de compilación fuera del contenedor.
+The container automatically installs the compiler, CMake, Lua 5.5, pugixml, the MySQL/MariaDB client, GMP, and pkg-config. You do not need to install these build dependencies outside the container.
 
-### Instalar Docker en Ubuntu
+### Install Docker on Ubuntu
 
-Abre una terminal de Ubuntu y ejecuta:
+Open an Ubuntu terminal and run:
 
 ```bash
 sudo apt update
@@ -247,29 +209,29 @@ sudo apt install -y docker.io
 sudo systemctl enable --now docker
 ```
 
-Comprueba que Docker está funcionando:
+Verify that Docker is running:
 
 ```bash
 sudo docker --version
 sudo docker run --rm hello-world
 ```
 
-Si quieres ejecutar Docker sin escribir `sudo` en cada comando, agrega tu usuario al grupo `docker`:
+To run Docker without typing `sudo` for every command, add your user to the `docker` group:
 
 ```bash
 sudo usermod -aG docker "$USER"
 ```
 
-Cierra la terminal, abre una nueva y comprueba:
+Close the terminal, open a new one, and verify the installation:
 
 ```bash
 docker --version
 docker run --rm hello-world
 ```
 
-### Compilar
+### Build
 
-Desde la raíz del proyecto, donde están `Dockerfile` y `CMakeLists.txt`, ejecuta:
+From the project root, where `Dockerfile` and `CMakeLists.txt` are located, run:
 
 ```bash
 docker build --tag otxserver-builder . && \
@@ -278,44 +240,29 @@ docker cp otxserver-builder-output:/src/theotxserver ./theotxserver-docker && \
 docker rm otxserver-builder-output
 ```
 
-Docker descargará Ubuntu, instalará el compilador y las bibliotecas Linux, y ejecutará la compilación CMake dentro del contenedor. Una compilación correcta termina con:
+Docker downloads Ubuntu, installs the compiler and Linux libraries, and runs the CMake build inside the container. A successful build ends with:
 
 ```text
 [100%] Built target theotxserver
 ```
 
-El archivo `theotxserver-docker` es el binario Linux compilado. Docker se usa únicamente como entorno de compilación.
+The `theotxserver-docker` file is the compiled Linux binary. Docker is used only as a build environment.
 
-## Resultado
+## Build result
 
-Una compilación correcta termina con:
+A successful build ends with:
 
 ```text
 [100%] Built target theotxserver
 ```
 
-### Nombres de los binarios generados
+### Generated binary names
 
-- Visual Studio tradicional en Windows: `theotxserver.exe`
-- CMake en Windows: `theotxserver-cmake.exe`
-- CMake en Linux o WSL: `theotxserver`
-- CMake mediante Docker: `theotxserver-docker` después de ejecutar el comando de copia indicado anteriormente.
+- CMake on Windows: `theotxserver-cmake.exe` in the repository root.
+- CMake on Linux or WSL: `theotxserver` in the repository root.
+- CMake through Docker: `theotxserver-docker` after running the copy command above.
 
-## Ejecutar
+## Run the server
 
-Windows PowerShell, compilación tradicional de Visual Studio:
-
-```powershell
-.\theotxserver.exe
-```
-
-Windows PowerShell, compilación CMake:
-
-```powershell
-.\theotxserver-cmake.exe
-```
-
-Linux o WSL:
-
-```bash
-./theotxserver
+After building, see [LOGIN_SERVER.md](LOGIN_SERVER.md) to start the Login Server
+and worlds on Windows, Linux, or WSL.
