@@ -1,111 +1,59 @@
 # Build OTX Server 2
 
-These instructions are written for beginners. The project uses C++14.
+This guide explains how to build the server on Windows, native Linux and Ubuntu in WSL. Run the commands from the repository root unless a step says otherwise. CMake is the official build path; a traditional Windows solution and a legacy Linux Makefile are also included.
 
-## Download the project
+## Download the repository
 
-Open PowerShell on Windows or a terminal on Linux:
+Open PowerShell on Windows or a terminal on Linux, and type:
+
+```text
+git clone --branch otxserv2 --single-branch https://github.com/mattyx14/otxserver.git
+cd otxserver
+```
+
+The first command downloads the `otxserv2` branch. The second enters the repository root, which contains `CMakeLists.txt`, `config.lua` and `data`.
+
+## Windows requirements
+
+Install Visual Studio Community 2026 with the desktop development workload, MSVC v145 x64 tools, CMake tools and a compatible Windows 11 SDK. Install Git for Windows. The Windows dependencies, including standalone Asio 1.32.0, Lua 5.5, pugixml 1.16, MariaDB Connector/C, MPIR and zlib, are supplied under `sources\otx-windows-sdk`; do not prepare Asio separately.
+
+The Windows builds use `/MT` for the Microsoft runtime. This does not imply that every possible third-party runtime dependency is embedded in the executable.
+
+### Windows: CMake from a terminal
+
+Open **Developer PowerShell for VS 2026**, change to the repository root and type:
 
 ```powershell
-git clone --branch otxserv2 https://github.com/mattyx14/otxserver "<server-folder>"
-cd "<server-folder>"
+cmake --preset windows
+cmake --build --preset windows-release --clean-first --parallel
 ```
 
-If you already have the project, change to the directory where it was cloned.
+The first command configures the Windows x64 build in `build\windows-all-static`. The second removes the previous build outputs and compiles Release in parallel. The executable is `theotxserver-cmake.exe` in the repository root. For Debug, use `cmake --build --preset windows-debug --parallel` after configuration; the output is `theotxserver-cmake-debug.exe`.
 
-## Related documentation
+### Windows: CMake in Visual Studio
 
-- [MyAAC and database setup](MYAAC.md)
-- [Login Server and multiworld setup](LOGIN_SERVER.md)
+1. Open Visual Studio and choose **File > Open > Folder**.
+2. Select the repository root, not just the `sources` directory.
+3. Wait for CMake configuration to finish.
+4. Select `windows-release` and choose **Build > Build All** or press `Ctrl+Shift+B`.
 
-## Platform and processor compatibility
+This produces the CMake executable described above. Configuration errors must be resolved before building.
 
-The server is built and distributed only for 64-bit platforms:
+### Windows: traditional Visual Studio solution
 
-- Windows x64.
-- Linux x86-64.
-- Ubuntu x86-64 through WSL.
+Open `sources\msvc\TheOTXServer.sln`, select `Release` and `x64`, then choose **Build > Rebuild Solution**. The result is `theotxserver.exe` in the repository root.
 
-There is no supported 32-bit configuration.
-
-The server requires an x64 processor with **SSE2** support. The same binary can run on compatible SSE2 processors and can use additional instructions when available. Do not compile with `-march=native` when distributing the binary to other computers.
-
-A new server should use a multi-core x64 processor. Older x64 SSE2 processors remain supported, although encryption may be slower.
-
-## Windows: Visual Studio and CMake
-
-### Install the tools
-
-Install **Visual Studio Community 2026**, version 18.10 or later. Select these workloads and components:
-
-- **Desktop development with C++**
-- MSVC v145
-- Windows SDK 10.0.26100.0 or compatible
-- MSBuild
-- C++ CMake tools for Windows
-
-Also install **Git for Windows**. Do not install Lua, MySQL, MPIR, zlib, Asio, or pugixml manually; the Windows SDK is located in `sources/otx-windows-sdk`.
-
-The Windows SDK includes updated libraries built for `x64-windows-static`: Asio 1.32.0, Lua 5.5.1, MPIR 3.0.0, pugixml 1.16, and zlib 1.3.2. The project links zlib as `zlibstat.lib` because `libmariadbclient.lib` requires its compression symbols; these libraries do not need to be installed separately.
-
-### Requirement for running a downloaded binary
-
-To run a Windows binary downloaded from GitHub, you do not need the full Visual Studio installation, but you must install the **Microsoft Visual C++ Redistributable for Visual Studio 2022 or later, x64**. Download it from the official Microsoft page:
-
-<https://aka.ms/vs/17/release/vc_redist.x64.exe>
-
-1. Download `vc_redist.x64.exe` from the official link.
-2. Run the installer.
-3. Accept the license and select **Install** or **Repair** if a version is already installed.
-4. Restart Windows if requested.
-
-This requirement applies to running the server, not building it. Project builds use `/MT` to include the main Microsoft runtime in the executable, but some third-party DLLs included in the Windows SDK may still require the x64 redistributable runtime.
-
-Choose one of these two ways to open the project:
-
-- **CMake:** select **File > Open > Folder** and open the installation root
-  containing `CMakeLists.txt` and `CMakePresets.json`. Do not open only the
-  `sources` folder.
-- **Traditional build:** select **File > Open > Project/Solution** and open
-  `sources/msvc/TheOTXServer.sln`.
-
-For CMake, wait for configuration to finish, select `windows-release`, and press
-`Ctrl+Shift+B`.
-
-For the traditional solution, select the `Release` configuration, the `x64`
-platform, and press `Ctrl+Shift+B`.
-
-You can also use **Developer PowerShell for VS 2026**:
+Alternatively, in Developer PowerShell from the repository root, run:
 
 ```powershell
-cmake --preset windows && cmake --build --preset windows-release --parallel
+msbuild .\sources\msvc\TheOTXServer.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64 /m
 ```
 
-The commands run in order: the first configures CMake and the second builds the
-project. If the first command fails, the second command is not run.
-CMake generates `theotxserver-cmake.exe` directly in the repository root.
-The `build/windows-all-static/` directory contains the intermediate CMake and
-Visual Studio files.
+This rebuilds the traditional solution with the static Microsoft runtime. For Debug, select `Debug|x64` in the IDE or change `Configuration=Release` to `Configuration=Debug` in the command.
 
-## Traditional Makefile compilation
+## Linux and Ubuntu in WSL requirements
 
-The traditional method uses a `Makefile` and is intended for Linux or WSL environments. Run these commands from the repository root, where the `Makefile` is located:
-
-```bash
-make clean
-make -j"$(nproc)"
-```
-
-- `make clean` removes previous object files and build output.
-- `make -j"$(nproc)"` compiles using all available processor threads.
-
-If your checkout does not contain a `Makefile`, use the CMake instructions instead. Do not create or modify generated build files to restore this method; the current repository uses CMake as its maintained build system.
-
-## Native Linux
-
-### Install the tools
-
-On Ubuntu, open a terminal and run:
+Use an Ubuntu terminal, including the Ubuntu terminal inside WSL. Install the build tools and system packages:
 
 ```bash
 sudo apt update
@@ -113,156 +61,103 @@ sudo apt install -y git build-essential cmake pkg-config \
   lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
 ```
 
-Linux uses Asio from `sources/otx-linux-sdk` and does not use the Windows SDK.
+The Lua 5.5 development packages must be available in the configured Ubuntu repositories. Linux uses system libraries and the bundled standalone Asio 1.32.0 headers at `sources/otx-linux-sdk/asio/include`; it does not use the Windows SDK.
 
-### Build
-
-From the repository root:
+Check the required package metadata before configuring:
 
 ```bash
-cmake --preset linux && cmake --build --preset linux-release --parallel
+pkg-config --modversion lua5.5
+pkg-config --modversion pugixml
+pkg-config --modversion mysqlclient
+pkg-config --modversion gmp
 ```
 
-For a clean build:
+If a package cannot be found, install its development package or correct the system's `pkg-config` configuration. If bundled Asio is missing, restore the repository's Linux SDK before configuring; CMake does not download it.
 
-```bash
-cmake --preset linux && cmake --build --preset linux-release --clean-first --parallel
-```
+### Native Linux: CMake
 
-## Local Ubuntu
-
-These instructions are for Ubuntu installed directly on a physical computer or virtual machine. Open an Ubuntu terminal, not PowerShell. Run the commands from the repository root, where `CMakeLists.txt` and `CMakePresets.json` are located.
-
-Install the build tools and dependencies:
-
-```bash
-sudo apt update
-sudo apt install -y git build-essential cmake pkg-config \
-  lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
-```
-
-Change to the repository. Replace the path with the actual location of your copy:
-
-```bash
-cd "/path/to/repository/<server-folder>"
-```
-
-Configure the native Linux preset and build in Release mode:
-
-```bash
-cmake --preset linux
-cmake --build --preset linux-release --parallel
-```
-
-To perform a clean build that removes previous objects before compiling:
+In the Linux terminal, change to the repository root and run:
 
 ```bash
 cmake --preset linux
 cmake --build --preset linux-release --clean-first --parallel
 ```
 
-The generated binary is located at `build/linux/theotxserver`. A successful build ends with:
+The first command configures `build/linux`; the second removes previous build outputs and compiles Release. The executable is `theotxserver` in the repository root.
 
-```text
-[100%] Built target theotxserver
-```
+### Ubuntu in WSL: CMake
 
-## Ubuntu WSL
-
-Open **Ubuntu** from the Start menu. Run the commands inside Ubuntu, not PowerShell. If the repository is stored on Windows, use the mounted path `/mnt/c/Users/<user>/<server-folder>` and replace the placeholders with the actual location.
+Open Ubuntu from the Windows Start menu. If the repository is on a Windows drive, use its actual mounted path, for example:
 
 ```bash
-sudo apt update
-sudo apt install -y git build-essential cmake pkg-config \
-  lua5.5 liblua5.5-dev libpugixml-dev default-libmysqlclient-dev libgmp-dev
-cd "/mnt/c/Users/<user>/<server-folder>"
-cmake --preset wsl-ubuntu && cmake --build --preset wsl-ubuntu-release --parallel
+cd "/mnt/c/Users/<user>/<repository-folder>"
 ```
 
-For a clean build:
+Replace both placeholders with your own directory names. From the repository root, run:
 
 ```bash
-cmake --preset wsl-ubuntu && cmake --build --preset wsl-ubuntu-release --clean-first --parallel
+cmake --preset wsl-ubuntu
+cmake --build --preset wsl-ubuntu-release --clean-first --parallel
 ```
 
-## Docker Linux build
+The first command configures `build/wsl-ubuntu`; the second cleans and builds Release. Run these commands inside Ubuntu, not in PowerShell. The executable is `theotxserver` in the repository root.
 
-Docker is used only to build on Linux. This option does not run the server, install MariaDB, or require Docker Compose. On Windows, use the Visual Studio or CMake methods documented above.
+### Legacy Linux Makefile
 
-### Requirements
-
-- 64-bit Ubuntu Linux.
-- Internet access to download Docker and the Ubuntu base image.
-- Approximately 4 GB of free space for the image and build.
-- Administrator privileges (`sudo`).
-- The repository cloned on the Linux machine.
-
-The container automatically installs the compiler, CMake, Lua 5.5, pugixml, the MySQL/MariaDB client, GMP, and pkg-config. You do not need to install these build dependencies outside the container.
-
-### Install Docker on Ubuntu
-
-Open an Ubuntu terminal and run:
+A traditional `sources/Makefile` is present for existing workflows, but CMake is the official path. With the Linux dependencies and bundled Asio already installed, its default build can be run from the repository root:
 
 ```bash
-sudo apt update
-sudo apt install -y docker.io
-sudo systemctl enable --now docker
+make --directory=sources clean
+make --directory=sources
 ```
 
-Verify that Docker is running:
+The first command removes the Makefile's previous objects and its `theotxserver` output; the second compiles the default Release build. The optional allocator settings below are documented for CMake and the traditional Windows solution, not this legacy Makefile.
+
+## Optional pooled allocator
+
+The allocator is disabled by default, preserving the existing allocation behavior. When enabled, it retains a bounded cache of freed small blocks for reuse; the operating system releases the cached memory when the process exits. `OTX_ALLOCATOR_H` is the activation definition.
+
+To enable it for Windows CMake, run from the repository root in Developer PowerShell:
+
+```powershell
+cmake --preset windows -DOTX_POOL_ALLOCATOR=ON
+cmake --build --preset windows-release --clean-first --parallel
+```
+
+For the traditional Windows solution, run from the repository root in Developer PowerShell:
+
+```powershell
+msbuild .\sources\msvc\TheOTXServer.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64 /p:OTXPoolAllocator=true /m
+```
+
+To enable it for native Linux, run from the repository root in a Linux terminal:
 
 ```bash
-sudo docker --version
-sudo docker run --rm hello-world
+cmake --preset linux -DOTX_POOL_ALLOCATOR=ON
+cmake --build --preset linux-release --clean-first --parallel
 ```
 
-To run Docker without typing `sudo` for every command, add your user to the `docker` group:
+For Ubuntu in WSL, run from the repository root inside Ubuntu:
 
 ```bash
-sudo usermod -aG docker "$USER"
+cmake --preset wsl-ubuntu -DOTX_POOL_ALLOCATOR=ON
+cmake --build --preset wsl-ubuntu-release --clean-first --parallel
 ```
 
-Close the terminal, open a new one, and verify the installation:
+Each CMake build directory retains its own setting. To return to the default allocator, repeat the appropriate configure command with `-DOTX_POOL_ALLOCATOR=OFF`, then run its clean build command. For the traditional Windows solution, omit `OTXPoolAllocator` or set it to `false` and rebuild.
 
-```bash
-docker --version
-docker run --rm hello-world
-```
+The allocator was compiled and tested on Windows; its Linux and WSL builds have not yet been validated.
 
-### Build
+## Running the server
 
-From the project root, where `Dockerfile` and `CMakeLists.txt` are located, run:
+Run the server from the repository root so it can locate `config.lua` and `data`. Configure the database and world settings first. See [the Login Server guide](docs/LOGIN_SERVER.md) for startup instructions. On Windows, the Login Server manages world startup.
 
-```bash
-docker build --tag otxserver-builder . && \
-docker create --name otxserver-builder-output otxserver-builder && \
-docker cp otxserver-builder-output:/src/theotxserver ./theotxserver-docker && \
-docker rm otxserver-builder-output
-```
+## Troubleshooting
 
-Docker downloads Ubuntu, installs the compiler and Linux libraries, and runs the CMake build inside the container. A successful build ends with:
+- **CMake selects a Linux generator on Windows:** open Developer PowerShell and use the `windows` preset. Do not run Linux or WSL presets from PowerShell.
+- **Lua 5.5 or another package is missing on Linux:** install the corresponding development package and check it with `pkg-config` inside the same Linux or WSL environment.
+- **Asio is missing on Linux:** restore `sources/otx-linux-sdk/asio/include` from the repository; do not point Linux at the Windows SDK.
+- **`data` or `config.lua` cannot be found:** start the server from the repository root.
+- **Database connection fails:** building does not require a running database, but running the server requires a configured MySQL or MariaDB instance.
 
-```text
-[100%] Built target theotxserver
-```
-
-The `theotxserver-docker` file is the compiled Linux binary. Docker is used only as a build environment.
-
-## Build result
-
-A successful build ends with:
-
-```text
-[100%] Built target theotxserver
-```
-
-### Generated binary names
-
-- CMake on Windows: `theotxserver-cmake.exe` in the repository root.
-- CMake on Linux or WSL: `theotxserver` in the repository root.
-- CMake through Docker: `theotxserver-docker` after running the copy command above.
-
-## Run the server
-
-After building, see [LOGIN_SERVER.md](LOGIN_SERVER.md) to start the Login Server
-and worlds on Windows, Linux, or WSL.
+For more details, see [the extended build guide](docs/BUILD.md).
