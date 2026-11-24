@@ -115,7 +115,26 @@ The first command removes the Makefile's previous objects and its `theotxserver`
 
 ## Optional pooled allocator
 
-The allocator is disabled by default, preserving the existing allocation behavior. When enabled, it retains a bounded cache of freed small blocks for reuse; the operating system releases the cached memory when the process exits. `OTX_ALLOCATOR_H` is the activation definition.
+An allocator manages memory requested by the server while it is running. This optional allocator works the same way on Windows, Linux and WSL: it keeps a limited number of freed small memory blocks so they can be reused instead of requesting new blocks from the system each time. Larger blocks are returned to the system when freed. The operating system releases the cached memory when the server exits; retaining this bounded cache while it runs is intentional.
+
+Reusing memory may reduce allocation overhead, but it does not guarantee better performance. Measure it with your own server workload before deciding whether to use it. It affects allocations made through the server's global allocation operators, not every allocation made by external libraries.
+
+The allocator is **disabled by default**, preserving the existing allocation behavior. This is a build-time option, not a setting in `config.lua`: changing it requires configuring and rebuilding the server. `OTX_ALLOCATOR_H` is the activation definition used by the build.
+
+### When and how to try it
+
+Leave the allocator disabled if your server runs well or you have not measured an allocation-related performance problem. Consider testing it when a busy server repeatedly creates and removes many objects, handles frequent messages, or runs large fights with many players and monsters. These situations do not necessarily mean the allocator will help.
+
+To compare it safely on Windows, Linux or WSL:
+
+1. Use a separate test environment with its own database and configuration; do not experiment with your live world or start two servers on the same ports.
+2. Build with the allocator **off**, start the test server, and repeat a representative scenario, such as a busy fight. Record CPU usage, memory usage and any noticeable delays. On Windows, Task Manager can show CPU and memory; on Linux or WSL, use a system monitor such as `top`.
+3. Stop the test server. Follow the appropriate **ON** build commands below, then start the test server again. Repeat the same scenario for a similar amount of time with a comparable number of players and monsters.
+4. Compare the results. Keep the allocator enabled only if the improvement is repeatable and the server remains stable. If performance is unchanged or worse, or problems appear, rebuild with it **off** using the instructions below.
+
+The allocator keeps some memory cached until the process exits, so memory usage alone does not establish a leak or an improvement. The current executable is not changed until you rebuild it with the chosen setting.
+
+### Build with the allocator
 
 To enable it for Windows CMake, run from the repository root in Developer PowerShell:
 
