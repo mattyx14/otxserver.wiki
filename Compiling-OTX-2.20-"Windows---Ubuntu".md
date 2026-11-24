@@ -13,6 +13,10 @@ cd otxserver
 
 The first command downloads the `otxserv2` branch. The second enters the repository root, which contains `CMakeLists.txt`, `config.lua` and `data`.
 
+## Platform support
+
+The supported targets are Windows x64, native Linux x86-64 and Ubuntu x86-64 in WSL. The processor must support SSE2. Do not use `-march=native` when building a binary for other computers, because it may make the binary incompatible with their processors.
+
 ## Windows requirements
 
 Install Visual Studio Community 2026 with the desktop development workload, MSVC v145 x64 tools, CMake tools and a compatible Windows 11 SDK. Install Git for Windows. The Windows dependencies, including standalone Asio 1.32.0, Lua 5.5, pugixml 1.16, MariaDB Connector/C, MPIR and zlib, are supplied under `sources\otx-windows-sdk`; do not prepare Asio separately.
@@ -51,6 +55,8 @@ msbuild .\sources\msvc\TheOTXServer.sln /t:Rebuild /p:Configuration=Release /p:P
 
 This rebuilds the traditional solution with the static Microsoft runtime. For Debug, select `Debug|x64` in the IDE or change `Configuration=Release` to `Configuration=Debug` in the command.
 
+The traditional Debug build creates `theotxserver-debug.exe` and its PDB in the repository root. Keep a Debug executable and its matching PDB together when investigating a crash. Windows crash diagnostics write `crash_report.log`, `crash_dump.dmp` and historical dumps under `server-runtime/crash`.
+
 ## Linux and Ubuntu in WSL requirements
 
 Use an Ubuntu terminal, including the Ubuntu terminal inside WSL. Install the build tools and system packages:
@@ -85,6 +91,15 @@ cmake --build --preset linux-release --clean-first --parallel
 
 The first command configures `build/linux`; the second removes previous build outputs and compiles Release. The executable is `theotxserver` in the repository root.
 
+For a Debug build, configure the same directory explicitly for Debug, then build it:
+
+```bash
+cmake --preset linux -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/linux --clean-first --parallel
+```
+
+The Debug output is `theotxserver-debug`. To return to Release, repeat the Release commands above; the `linux` preset sets the build type back to Release.
+
 ### Ubuntu in WSL: CMake
 
 Open Ubuntu from the Windows Start menu. If the repository is on a Windows drive, use its actual mounted path, for example:
@@ -102,6 +117,15 @@ cmake --build --preset wsl-ubuntu-release --clean-first --parallel
 
 The first command configures `build/wsl-ubuntu`; the second cleans and builds Release. Run these commands inside Ubuntu, not in PowerShell. The executable is `theotxserver` in the repository root.
 
+For a WSL Debug build, use these commands inside Ubuntu:
+
+```bash
+cmake --preset wsl-ubuntu -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/wsl-ubuntu --clean-first --parallel
+```
+
+The Debug output is `theotxserver-debug`. Repeat the Release commands above to reconfigure this directory for Release.
+
 ### Legacy Linux Makefile
 
 A traditional `sources/Makefile` is present for existing workflows, but CMake is the official path. With the Linux dependencies and bundled Asio already installed, its default build can be run from the repository root:
@@ -112,6 +136,21 @@ make --directory=sources
 ```
 
 The first command removes the Makefile's previous objects and its `theotxserver` output; the second compiles the default Release build. The optional allocator settings below are documented for CMake and the traditional Windows solution, not this legacy Makefile.
+
+## Linux build with Docker
+
+The repository includes a Docker build environment based on Ubuntu 26.04. Install Docker on the Linux host and verify that the Docker service is running. The image installs the Linux build dependencies itself, but the repository must contain the bundled Linux Asio headers. This method builds the server; it does not start the server or configure a database.
+
+From a terminal in the repository root, run:
+
+```bash
+docker build --tag otxserver-builder .
+docker create --name otxserver-builder-output otxserver-builder
+docker cp otxserver-builder-output:/src/theotxserver ./theotxserver-docker
+docker rm otxserver-builder-output
+```
+
+Run the next command only if the previous one succeeds. The commands build the image, create a stopped container, copy its Linux executable to `theotxserver-docker` in the repository root, and remove that container. Depending on your Docker configuration, you may need to run each command with `sudo`.
 
 ## Optional pooled allocator
 
@@ -179,4 +218,8 @@ Run the server from the repository root so it can locate `config.lua` and `data`
 - **`data` or `config.lua` cannot be found:** start the server from the repository root.
 - **Database connection fails:** building does not require a running database, but running the server requires a configured MySQL or MariaDB instance.
 
-For more details, see [the extended build guide](docs/BUILD.md).
+## GitHub Actions artifacts
+
+The `.github/workflows/cmake-build.yml` workflow builds Windows and Linux Release binaries for the `otxserv2` branch. After a successful run, open the workflow summary on GitHub and download `theotxserver-windows-x64` for Windows or `theotxserver-linux-x64` for Linux. These artifacts contain the corresponding CMake executable.
+
+For database setup, see [the MyAAC and database guide](docs/MYAAC.md). The [documentation index](docs/README.md) lists the other guides.
