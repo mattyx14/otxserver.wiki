@@ -1,27 +1,56 @@
 # Build OTX Server 2
 
+[Documentation index](README.md) | [Database setup](MYAAC.md) | [Login Server setup](LOGIN_SERVER.md)
+
 This guide explains how to build the server on Windows, native Linux and Ubuntu in WSL. Run the commands from the repository root unless a step says otherwise. CMake is the official build path; a traditional Windows solution and a legacy Linux Makefile are also included.
+
+## Contents
+
+- [Download the repository](#download-the-repository)
+- [Platform support](#platform-support)
+- [GitHub Actions](#github-actions)
+- [Windows requirements](#windows-requirements)
+  - [CMake from a terminal](#windows-cmake-from-a-terminal)
+  - [CMake in Visual Studio](#windows-cmake-in-visual-studio)
+  - [Traditional Visual Studio solution](#windows-traditional-visual-studio-solution)
+- [Linux and Ubuntu in WSL requirements](#linux-and-ubuntu-in-wsl-requirements)
+  - [Native Linux: CMake](#native-linux-cmake)
+  - [Ubuntu in WSL: CMake](#ubuntu-in-wsl-cmake)
+  - [Legacy Linux Makefile](#legacy-linux-makefile)
+- [Linux build with Docker](#linux-build-with-docker)
+- [Optional pooled allocator](#optional-pooled-allocator)
+- [Running the server](#running-the-server)
+- [Troubleshooting](#troubleshooting)
+- [GitHub Actions artifacts](#github-actions-artifacts)
 
 ## Download the repository
 
 Open PowerShell on Windows or a terminal on Linux, and type:
 
 ```text
-git clone --branch otxserv2 --single-branch https://github.com/mattyx14/otxserver.git
+git clone --branch otxserv2 --single-branch --recurse-submodules https://github.com/mattyx14/otxserver.git
 cd otxserver
 ```
 
-The first command downloads the `otxserv2` branch. The second enters the repository root, which contains `CMakeLists.txt`, `config.lua` and `data`.
+The first command downloads the `otxserv2` branch and its pinned ImGui submodule, which is required for Windows builds. The second enters the repository root, which contains `CMakeLists.txt`, `config.lua` and `data`. If you already cloned without submodules, run `git submodule update --init --recursive` from the repository root before building.
 
 ## Platform support
 
 The supported targets are Windows x64, native Linux x86-64 and Ubuntu x86-64 in WSL. The processor must support SSE2. Do not use `-march=native` when building a binary for other computers, because it may make the binary incompatible with their processors.
 
+## GitHub Actions
+
+Pushes and pull requests targeting `otxserv2` build the submitted revision using the Windows and Linux Release presets. The workflow initializes the pinned ImGui submodule and uploads the resulting binaries as artifacts. It checks compilation and binary creation; it does not test the GUI, multiworld operation, or crash recovery.
+
+The Windows job uses `windows-2025-vs2026` to match the Visual Studio 2026 preset. GitHub has [started deprecating the Visual Studio 2026 runner labels](https://github.com/actions/runner-images/issues/15373); check runner availability before a release and update the build configuration when a supported replacement has been validated.
+
 ## Windows requirements
 
-Install Visual Studio Community 2026 with the desktop development workload, MSVC v145 x64 tools, CMake tools and a compatible Windows 11 SDK. Install Git for Windows. The Windows dependencies, including standalone Asio 1.32.0, Lua 5.5, pugixml 1.16, MariaDB Connector/C, MPIR and zlib, are supplied under `sources\otx-windows-sdk`; do not prepare Asio separately.
+Install Visual Studio Community 2026 with the desktop development workload, MSVC v145 x64 tools, CMake tools and a compatible Windows 11 SDK. Install Git for Windows and the [Microsoft Visual C++ Redistributable x64](https://aka.ms/vc14/vc_redist.x64.exe) as part of Windows setup. The Windows dependencies, including standalone Asio 1.32.0, Lua 5.5, pugixml 1.16, MariaDB Connector/C, MPIR and zlib, are supplied under `sources\otx-windows-sdk`; do not prepare Asio separately.
 
-The Windows builds use `/MT` for the Microsoft runtime. This does not imply that every possible third-party runtime dependency is embedded in the executable.
+The Windows builds use `/MT`, which links the Microsoft runtime statically. The current Windows x64 CMake executable was inspected and directly imports Windows system DLLs, not separate Lua, MySQL or Microsoft runtime DLLs. This observation applies to that executable, not every custom build or DLL loaded later. Do not remove Windows system DLLs or assume a different binary has the same dependencies.
+
+To inspect a particular binary, open **Developer PowerShell for VS 2026** in the repository root and run `dumpbin /dependents .\theotxserver-cmake.exe`, replacing the executable name if needed. The output lists its direct DLL imports; it does not prove which libraries another component may load at runtime.
 
 ### Windows: CMake from a terminal
 
@@ -208,7 +237,9 @@ The allocator was compiled and tested on Windows; its Linux and WSL builds have 
 
 ## Running the server
 
-Run the server from the repository root so it can locate `config.lua` and `data`. Configure the database and world settings first. See [the Login Server guide](docs/LOGIN_SERVER.md) for startup instructions. On Windows, the Login Server manages world startup.
+Run the server from the repository root so it can locate `config.lua` and `data`. Configure the database and world settings first. See [the Login Server guide](LOGIN_SERVER.md) for startup instructions. On Windows, the Login Server manages world startup.
+
+On Windows, start `.\theotxserver-cmake.exe` from PowerShell in the repository root. The graphical interface starts automatically when OpenGL is available; `--console` starts directly in console mode. After startup, the GUI's **Console mode** button switches the current process to console control without stopping the server. Restart that process to restore the GUI. If OpenGL initialization fails, the server attempts to start in console mode. The console requires usable standard input, standard output and standard error, and server logs are written to standard output. It does not provide the GUI-only administration panels. See [the Login Server guide](LOGIN_SERVER.md#windows-choosing-the-interface) for standalone versus multiworld setup, world startup, console commands, shutdown and troubleshooting.
 
 ## Troubleshooting
 
@@ -222,4 +253,4 @@ Run the server from the repository root so it can locate `config.lua` and `data`
 
 The `.github/workflows/cmake-build.yml` workflow builds Windows and Linux Release binaries for the `otxserv2` branch. After a successful run, open the workflow summary on GitHub and download `theotxserver-windows-x64` for Windows or `theotxserver-linux-x64` for Linux. These artifacts contain the corresponding CMake executable.
 
-For database setup, see [the MyAAC and database guide](docs/MYAAC.md). The [documentation index](docs/README.md) lists the other guides.
+For database setup, see [the MyAAC and database guide](MYAAC.md). The [documentation index](README.md) lists the other guides.
